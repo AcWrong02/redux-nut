@@ -1,8 +1,9 @@
 import React, {
   useCallback,
   useContext,
-  useLayoutEffect,
+  // useLayoutEffect,
   useState,
+  useSyncExternalStore
 } from "react";
 import { bindActionCreators } from "../redux-nut";
 
@@ -31,14 +32,16 @@ export const connect =
     const forceUpdate = useForceUpdate();
 
     // DOMeffect
-    useLayoutEffect(() => {
-      const unsubscribe = subscribe(() => {
-        forceUpdate();
-      });
-      return () => {
-        unsubscribe();
-      };
-    }, [subscribe]);
+    // useLayoutEffect(() => {
+    //   const unsubscribe = subscribe(() => {
+    //     forceUpdate();
+    //   });
+    //   return () => {
+    //     unsubscribe();
+    //   };
+    // }, [subscribe]);
+
+    useSyncExternalStore(subscribe, getState)
 
     return <WrappedComponent {...props} {...stateProps} {...dispatchProps} />;
   };
@@ -57,18 +60,20 @@ export function useSelector(selector) {
 
   const { getState, subscribe } = store;
 
-  const selectedState = selector(getState());
-
   const forceUpdate = useForceUpdate();
 
-  useLayoutEffect(() => {
-    const unsubscribe = subscribe(() => {
-      forceUpdate();
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [subscribe]);
+  // useLayoutEffect(() => {
+  //   const unsubscribe = subscribe(() => {
+  //     forceUpdate();
+  //   });
+  //   return () => {
+  //     unsubscribe();
+  //   };
+  // }, [subscribe]);
+
+  const state = useSyncExternalStore(subscribe, getState)
+
+  const selectedState = selector(state);
 
   return selectedState;
 }
